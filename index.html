@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Galeria Juliana</title>
+
+<style>
+    body {
+        background: #111;
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        color: white;
+        text-align: center;
+    }
+
+    /* GRID DE IMAGENS */
+    .gallery {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 15px;
+        padding: 20px;
+        max-width: 1100px;
+        margin: auto;
+    }
+
+    .gallery img {
+        width: 100%;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: transform 0.25s;
+    }
+
+    .gallery img:hover {
+        transform: scale(1.05);
+    }
+
+    /* LIGHTBOX */
+    .lightbox {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.92);
+        z-index: 9999;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+    }
+
+    .lightbox.visible {
+        display: flex;
+        animation: fadeIn 0.25s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: scale(0.96); }
+        to { opacity: 1; transform: scale(1); }
+    }
+
+    .lightbox img {
+        max-width: 90%;
+        max-height: 75vh;
+        border-radius: 8px;
+    }
+
+    /* MINIATURAS */
+    .thumbs {
+        display: flex;
+        gap: 10px;
+        overflow-x: auto;
+        padding: 15px;
+        margin-top: 10px;
+        max-width: 95%;
+    }
+
+    .thumbs img {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 6px;
+        opacity: 0.6;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .thumbs img.active {
+        opacity: 1;
+        border: 2px solid #fff;
+    }
+
+    /* BOTÕES */
+    .close, .prev, .next {
+        position: fixed;
+        color: white;
+        font-size: 40px;
+        font-weight: bold;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .close {
+        top: 20px;
+        right: 30px;
+    }
+
+    .prev {
+        top: 50%;
+        left: 30px;
+        font-size: 55px;
+    }
+
+    .next {
+        top: 50%;
+        right: 30px;
+        font-size: 55px;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>Galeria de Imagens</h1>
+
+<!-- GALERIA — VOCÊ SÓ EDITA AQUI -->
+<div class="gallery" id="gallery"></div>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox">
+    <span class="close" id="closeBtn">×</span>
+    <span class="prev" id="prevBtn">❮</span>
+    <img id="lightboxImg" />
+    <span class="next" id="nextBtn">❯</span>
+
+    <div class="thumbs" id="thumbs"></div>
+</div>
+
+<script>
+/* -----------------------------------------------
+   LISTA DE IMAGENS – SO PRECISA EDITAR ISSO
+   Coloque aqui todas as URLs das suas imagens
+------------------------------------------------- */
+
+const imagens = [
+    "https://placehold.co/800x600?text=EXEMPLO+1",
+    "https://placehold.co/800x600?text=EXEMPLO+2",
+    "https://placehold.co/800x600?text=EXEMPLO+3"
+];
+
+/* -----------------------------------------------
+   NADA ABAIXO DISSO PRECISA SER EDITADO
+------------------------------------------------- */
+
+const gallery = document.getElementById("gallery");
+const lightbox = document.getElementById("lightbox");
+const lightboxImg = document.getElementById("lightboxImg");
+const thumbs = document.getElementById("thumbs");
+let indexAtual = 0;
+let slideshowInterval;
+
+// Monta a galeria automaticamente
+imagens.forEach((url, index) => {
+    const img = document.createElement("img");
+    img.src = url;
+    img.addEventListener("click", () => abrirLightbox(index));
+    gallery.appendChild(img);
+});
+
+// Monta miniaturas
+function renderThumbs() {
+    thumbs.innerHTML = "";
+    imagens.forEach((url, i) => {
+        const t = document.createElement("img");
+        t.src = url;
+        if (i === indexAtual) t.classList.add("active");
+        t.addEventListener("click", () => trocarImagem(i));
+        thumbs.appendChild(t);
+    });
+}
+
+function abrirLightbox(i) {
+    indexAtual = i;
+    lightbox.classList.add("visible");
+    trocarImagem(indexAtual);
+    iniciarSlideshow();
+}
+
+function fecharLightbox() {
+    lightbox.classList.remove("visible");
+    pararSlideshow();
+}
+
+function trocarImagem(i) {
+    indexAtual = i;
+    lightboxImg.src = imagens[indexAtual];
+    renderThumbs();
+}
+
+// Botões
+document.getElementById("closeBtn").onclick = fecharLightbox;
+document.getElementById("prevBtn").onclick = () => navegar(-1);
+document.getElementById("nextBtn").onclick = () => navegar(1);
+
+function navegar(direcao) {
+    indexAtual = (indexAtual + direcao + imagens.length) % imagens.length;
+    trocarImagem(indexAtual);
+}
+
+// Slideshow automático
+function iniciarSlideshow() {
+    pararSlideshow();
+    slideshowInterval = setInterval(() => navegar(1), 4000);
+}
+
+function pararSlideshow() {
+    clearInterval(slideshowInterval);
+}
+
+</script>
+
+</body>
+</html>
